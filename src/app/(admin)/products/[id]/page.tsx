@@ -5,9 +5,18 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import InputField from "@/components/InputField";
 import { useParams, useRouter } from 'next/navigation'
-import { useEffect } from "react";
+import { ChangeEvent, useEffect, useState } from "react";
 import { IProduct } from "@/lib/interfaces/product";
 import TextAreaField from "@/components/TextAreaField";
+import Image from "next/image";
+
+const MAX_FILE_SIZE = 1024 * 1024 * 5;
+const ACCEPTED_IMAGE_MIME_TYPES = [
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+];
 
 const schema = z.object({
   name: z
@@ -27,8 +36,17 @@ const schema = z.object({
   quantity: z
     .coerce
     .number()
-    .nonnegative({ message: "Quantity cannot be negative"} )
-
+    .nonnegative({ message: "Quantity cannot be negative"} ),
+  imageFile: z.union([
+    z.string(),
+    z.any().refine((file) => {
+      return file?.[0]?.size <= MAX_FILE_SIZE;
+    }, { message: `Max image size is 5MB.` })
+    .refine(
+      (file) => ACCEPTED_IMAGE_MIME_TYPES.includes(file?.[0].type),
+      { message: "Only .jpg, .jpeg, .png and .webp formats are supported." }
+    ),
+  ]).optional()
 });
 
 type Inputs = z.infer<typeof schema>;
@@ -36,10 +54,13 @@ type Inputs = z.infer<typeof schema>;
 export default function UserIdPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter();
+  const [imageUrl, setImageUrl] = useState("");
+  const [previewImage, setPreviewImage] = useState("");
+
   const {
     register,
     handleSubmit,
-     setValue,
+    setValue,
     formState: { errors },
   } = useForm<Inputs>({
     resolver: zodResolver(schema),
@@ -55,15 +76,35 @@ export default function UserIdPage() {
       setValue("price", data.price);
       setValue("sku", data.sku);
       setValue("quantity", data.quantity);
+      setValue("imageFile", data.imageUrl);
+      setImageUrl(data.imageUrl);
     }
     fetchUserById()
   }, []);
 
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if(event.target.files) {
+      const file = event.target?.files[0];
+      if (file) {
+        setPreviewImage(URL.createObjectURL(file));
+      }
+    }
+  };
+
   const onUpdate = handleSubmit(async (data) => {
+    const formData = new FormData();
+    console.log(data);
+    for (const [key, value] of Object.entries(data)) {
+      if(key == "imageFile" && typeof(value) !== "string") {
+        formData.append("file", data.imageFile[0]);
+      } else {
+        formData.append(key, value.toString());
+      }
+      
+    };
     await fetch(`http://127.0.0.1:3000/products/admin/${id}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
+      body: formData,
     });
     router.push('/products');
   });
@@ -97,13 +138,33 @@ export default function UserIdPage() {
           error={errors?.quantity}
           type="number"
         />
-        <TextAreaField
-          label="Description"
-          name="description"
-          register={register}
-          error={errors?.description}
-          rows={8}
+      </div>
+      <TextAreaField
+        label="Description"
+        name="description"
+        register={register}
+        error={errors?.description}
+        rows={8}
+      />
+      <div className="flex flex-col w-full items-center justify-center gap-5">
+        {
+          previewImage && 
+          <Image alt="product-image" src={previewImage} width={500} height={10}/>
+        }
+        {
+          !previewImage && imageUrl &&
+          <Image alt="product-image" src={`http://localhost:3000/${imageUrl}`} width={500} height={10}/>
+        }
+        <input
+          type="file"
+          placeholder="Choose an image"
+          {...register("imageFile")}
+          className={`ring-[1.5px] ring-gray-300 p-2 rounded-md text-sm w-[40%]`}
+          onChange={handleImageChange}
         />
+        {errors?.imageFile?.message && (
+          <p className="text-xs text-red-400">{errors?.imageFile.message.toString()}</p>
+        )}
       </div>
       <button className="bg-blue-400 text-white p-2 rounded-md w-[70%]">
         {"Update"}

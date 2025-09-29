@@ -12,7 +12,7 @@ export default function Menu() {
     {
       label: "Products",
       icon: "/assignment.png",
-      link: 'products'
+      link: '/products'
     },
     {
       label: "Orders",
