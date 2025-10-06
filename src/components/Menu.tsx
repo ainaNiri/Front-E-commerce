@@ -20,6 +20,11 @@ export default function Menu() {
       link: "/orders"
     },
     {
+      label: "Reviews",
+      icon: "/lesson.png",
+      link: "/reviews"
+    },
+    {
       label: "Reports",
       icon: "/attendance.png",
       link: "/reports"

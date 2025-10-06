@@ -170,7 +170,7 @@ export default function UserIdPage() {
           <SelectInput
             label="Category"
             name="categoryId"
-            control={control}
+            register={register}
             options={categoryoptions} 
           />
         </div>
