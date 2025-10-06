@@ -10,6 +10,7 @@ import { ICategory, IProduct } from "@/lib/interfaces/product";
 import TextAreaField from "@/components/TextAreaField";
 import Image from "next/image";
 import SelectInput from "@/components/SelectInput";
+import { Card } from "@/components/ui/card";
 
 const MAX_FILE_SIZE = 1024 * 1024 * 5;
 const ACCEPTED_IMAGE_MIME_TYPES = [
@@ -67,6 +68,7 @@ export default function UserIdPage() {
 
   const {
     register,
+    control,
     handleSubmit,
     setValue,
     formState: { errors },
@@ -136,71 +138,72 @@ export default function UserIdPage() {
   });
   
   return (
-    <form className="flex flex-col border-1 border-gray-100, rounded-md p-8 gap-10 items-center w-[80%] self-center mt-15" onSubmit={onUpdate}>
-      <div className="grid grid-cols-2 max-xl:flex-col max-xl:flex gap-5 w-full">
-        <InputField
-          label="Name"
-          name="name"
+    <Card className="m-8">
+      <form className="flex flex-col p-8 gap-10 items-center w-[80%] self-center" onSubmit={onUpdate}>
+        <div className="grid grid-cols-2 max-xl:flex-col max-xl:flex gap-5 w-full">
+          <InputField
+            label="Name"
+            name="name"
+            register={register}
+            error={errors?.name}
+          />
+          <InputField
+            label="Price"
+            name="price"
+            register={register}
+            error={errors?.price}
+            type="number"
+          />
+          <InputField
+            label="Sku"
+            name="sku"
+            register={register}
+            error={errors?.sku}
+          />
+          <InputField
+            label="Quantity"
+            name="quantity"
+            register={register}
+            error={errors?.quantity}
+            type="number"
+          />
+          <SelectInput
+            label="Category"
+            name="categoryId"
+            control={control}
+            options={categoryoptions} 
+          />
+        </div>
+        <TextAreaField
+          label="Description"
+          name="description"
           register={register}
-          error={errors?.name}
+          error={errors?.description}
+          rows={8}
         />
-        <InputField
-          label="Price"
-          name="price"
-          register={register}
-          error={errors?.price}
-          type="number"
-        />
-        <InputField
-          label="Sku"
-          name="sku"
-          register={register}
-          error={errors?.sku}
-        />
-        <InputField
-          label="Quantity"
-          name="quantity"
-          register={register}
-          error={errors?.quantity}
-          type="number"
-        />
-        <SelectInput
-          label="Category"
-          name="categoryId"
-          register={register}
-          error={errors?.categoryId}
-          options={categoryoptions}        
-        />
-      </div>
-      <TextAreaField
-        label="Description"
-        name="description"
-        register={register}
-        error={errors?.description}
-        rows={8}
-      />
-      <div className="flex flex-col w-full items-center justify-center gap-5">
-        {
-          previewImage && 
-          <Image alt="product-image" src={previewImage} width={500} height={10}/>
-        }
-        {
-          !previewImage && imageUrl &&
-          <Image alt="product-image" src={`http://localhost:3000/${imageUrl}`} width={500} height={10}/>
-        }
-        <input
-          type="file"
-          {...register("imageFile")}
-          className={`ring-[1.5px] ring-gray-300 p-2 rounded-md text-sm w-[40%]`}
-          onChange={handleImageChange}
-        />
-        {errors?.imageFile?.message && (
-          <p className="text-xs text-red-400">{errors?.imageFile.message.toString()}</p>
-        )}
-      </div>
-      <button className="bg-blue-400 text-white p-2 rounded-md w-[70%]">
-        {id === "add" ? "Add" : "Update"}
-      </button>
-    </form>
+        <div className="flex flex-col w-full items-center justify-center gap-5">
+          {
+            previewImage && 
+            <Image alt="product-image" src={previewImage} width={500} height={10}/>
+          }
+          {
+            !previewImage && imageUrl &&
+            <Image alt="product-image" src={`http://localhost:3000/${imageUrl}`} width={500} height={10}/>
+          }
+          <input
+            type="file"
+            {...register("imageFile")}
+            className={`ring-[1.5px] ring-gray-300 p-2 rounded-md text-sm w-[40%]`}
+            onChange={handleImageChange}
+          />
+          {errors?.imageFile?.message && (
+            <p className="text-xs text-red-400">{errors?.imageFile.message.toString()}</p>
+          )}
+        </div>
+        <button className="bg-blue-400 text-white p-2 rounded-md w-[70%]">
+          {id === "add" ? "Add" : "Update"}
+        </button>
+      </form>
+    </Card>
   );
 }

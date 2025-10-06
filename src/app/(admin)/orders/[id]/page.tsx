@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import dayjs from 'dayjs';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function OrderIdPage() {
   const { id } = useParams<{ id: string }>();
@@ -33,11 +34,19 @@ export default function OrderIdPage() {
       <div className="grid gird-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {
           orderDetails?.items.map((item) => (
-            <div key={item.id} className="flex flex-col gap-2 p-4 border-1 border-gray-300 rounded-md">
-              <span className="font-medium">{item.product.name}</span>
-              <span className="text-sm">{item.product.description}</span>
-              <Image alt={`product-image-${item.id}`} src={`http://localhost:3000/${item.product.imageUrl}`} width={200} height={10}/>
-            </div>
+            <Card key={item.id} className="bg-orange-100">
+              <CardHeader>
+                <CardTitle>
+                  <span className="font-medium">{item.product.name}</span>
+                </CardTitle>
+                <CardDescription>
+                  <span className="text-sm">{item.product.description}</span>
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Image alt={`product-image-${item.id}`} src={`http://localhost:3000/${item.product.imageUrl}`} width={200} height={10}/>
+              </CardContent>
+            </Card>
           ))
         }
       </div>

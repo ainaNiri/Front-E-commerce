@@ -2,7 +2,6 @@ import ActionButtons from "@/components/ActionButtons";
 import Table from "@/components/Table";
 import { IOrder } from "@/lib/interfaces/order";
 import moment from "moment";
-import Link from "next/link";
 
 const columns = [
   {
