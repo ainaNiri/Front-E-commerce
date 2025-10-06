@@ -1,6 +1,7 @@
 import ActionButtons from "@/components/ActionButtons";
 import Table from "@/components/Table";
 import { IProduct } from "@/lib/interfaces/product";
+import Link from "next/link";
 
 const columns = [
   {
@@ -50,6 +51,12 @@ export default async function UserPage() {
   return (
     <div className="py-8 px-5">
       <Table columns={columns} data={products} renderRow={renderRow}/>
+      <Link
+        href="/products/add" 
+        className="mt-10 px-12 py-3 flex justify-self-end rounded-md font-medium text-white bg-blue-500 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50"
+      >
+        Add
+      </Link>
     </div>
   );
 }

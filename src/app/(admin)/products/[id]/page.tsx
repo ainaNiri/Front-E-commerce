@@ -6,9 +6,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import InputField from "@/components/InputField";
 import { useParams, useRouter } from 'next/navigation'
 import { ChangeEvent, useEffect, useState } from "react";
-import { IProduct } from "@/lib/interfaces/product";
+import { ICategory, IProduct } from "@/lib/interfaces/product";
 import TextAreaField from "@/components/TextAreaField";
 import Image from "next/image";
+import SelectInput from "@/components/SelectInput";
 
 const MAX_FILE_SIZE = 1024 * 1024 * 5;
 const ACCEPTED_IMAGE_MIME_TYPES = [
@@ -37,6 +38,8 @@ const schema = z.object({
     .coerce
     .number()
     .nonnegative({ message: "Quantity cannot be negative"} ),
+  categoryId: z
+    .string({ message: "You must select one category" }),
   imageFile: z.union([
     z.string(),
     z.any().refine((file) => {
@@ -50,12 +53,17 @@ const schema = z.object({
 });
 
 type Inputs = z.infer<typeof schema>;
+type SelectOption = {
+  label: string;
+  value: string;
+};
 
 export default function UserIdPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter();
   const [imageUrl, setImageUrl] = useState("");
   const [previewImage, setPreviewImage] = useState("");
+  const [categoryoptions, setCategoryOptions] = useState<SelectOption[]>([]);
 
   const {
     register,
@@ -67,20 +75,32 @@ export default function UserIdPage() {
   });
   
   useEffect(() => {
-    async function fetchUserById() {
-      const res = await fetch(`http://127.0.0.1:3000/products/admin/${id}`);
-      const data = (await res.json()) as IProduct;
-      setValue("name", data.name);
-      setValue("price", data.price);
-      setValue("description", data.description);
-      setValue("price", data.price);
-      setValue("sku", data.sku);
-      setValue("quantity", data.quantity);
-      setValue("imageFile", data.imageUrl);
-      setImageUrl(data.imageUrl);
-    }
-    fetchUserById()
+    if(id !== "add") {
+      async function fetchProduct() {
+        const res = await fetch(`http://127.0.0.1:3000/products/admin/${id}`);
+        const data = (await res.json()) as IProduct;
+        setValue("name", data.name);
+        setValue("price", data.price);
+        setValue("description", data.description);
+        setValue("price", data.price);
+        setValue("sku", data.sku);
+        setValue("categoryId", data.categoryId.toString());
+        setValue("quantity", data.quantity);
+        setValue("imageFile", data.imageUrl);
+        setImageUrl(data.imageUrl);
+      }
+      fetchProduct()
+    };
+    fetchCategories();
   }, []);
+
+  const fetchCategories = async () => {
+    const res = await fetch("http://127.0.0.1:3000/products/category");
+    const data = (await res.json()) as ICategory[];
+    const dataToOptions = data.map((category) => 
+      ({ label: category.name, value: category.id.toString() }));
+    setCategoryOptions(dataToOptions);
+  }
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     if(event.target.files) {
@@ -93,7 +113,6 @@ export default function UserIdPage() {
 
   const onUpdate = handleSubmit(async (data) => {
     const formData = new FormData();
-    console.log(data);
     for (const [key, value] of Object.entries(data)) {
       if(key == "imageFile" && typeof(value) !== "string") {
         formData.append("file", data.imageFile[0]);
@@ -102,10 +121,17 @@ export default function UserIdPage() {
       }
       
     };
-    await fetch(`http://127.0.0.1:3000/products/admin/${id}`, {
-      method: "POST",
-      body: formData,
-    });
+    if(id === "add") {
+      await fetch(`http://127.0.0.1:3000/products/admin`, {
+        method: "POST",
+        body: formData,
+      });
+    } else {
+      await fetch(`http://127.0.0.1:3000/products/admin/${id}`, {
+        method: "POST",
+        body: formData,
+      });
+    }
     router.push('/products');
   });
   
@@ -129,7 +155,7 @@ export default function UserIdPage() {
           label="Sku"
           name="sku"
           register={register}
-          error={errors?.description}
+          error={errors?.sku}
         />
         <InputField
           label="Quantity"
@@ -137,6 +163,13 @@ export default function UserIdPage() {
           register={register}
           error={errors?.quantity}
           type="number"
+        />
+        <SelectInput
+          label="Category"
+          name="categoryId"
+          register={register}
+          error={errors?.categoryId}
+          options={categoryoptions}        
         />
       </div>
       <TextAreaField
@@ -157,7 +190,6 @@ export default function UserIdPage() {
         }
         <input
           type="file"
-          placeholder="Choose an image"
           {...register("imageFile")}
           className={`ring-[1.5px] ring-gray-300 p-2 rounded-md text-sm w-[40%]`}
           onChange={handleImageChange}
@@ -167,7 +199,7 @@ export default function UserIdPage() {
         )}
       </div>
       <button className="bg-blue-400 text-white p-2 rounded-md w-[70%]">
-        {"Update"}
+        {id === "add" ? "Add" : "Update"}
       </button>
     </form>
   );

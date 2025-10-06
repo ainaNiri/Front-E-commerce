@@ -6,4 +6,10 @@ export interface IProduct {
   imageUrl: string,
   sku: string,
   quantity: number,
+  categoryId: number;
+}
+
+export interface ICategory {
+  id: number;
+  name: string;
 }

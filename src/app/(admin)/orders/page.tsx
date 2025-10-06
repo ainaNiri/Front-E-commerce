@@ -2,6 +2,7 @@ import ActionButtons from "@/components/ActionButtons";
 import Table from "@/components/Table";
 import { IOrder } from "@/lib/interfaces/order";
 import moment from "moment";
+import Link from "next/link";
 
 const columns = [
   {
@@ -42,7 +43,7 @@ export default async function UserPage() {
       <td className="hidden lg:table-cell">{`${item.total}$`}</td>
       <td>{`${item.status}`}</td>
       <td>
-        <ActionButtons updateUrl={`/products/${item.id}`} deleteUrl="/"/>
+        <ActionButtons updateUrl={`/orders/${item.id}`} deleteUrl="/"/>
       </td>
     </tr>
   )
